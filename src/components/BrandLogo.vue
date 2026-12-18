@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import logoImg from '../assets/dark-logo.png';
+import BrandMark from './BrandMark.vue';
 
 withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg';
@@ -11,13 +11,6 @@ withDefaults(defineProps<{
   layout: 'vertical',
   showTitle: true,
 });
-
-const handleImageError = (event: Event) => {
-  const target = event.target as HTMLImageElement;
-  if (target) {
-    target.style.display = 'none';
-  }
-};
 </script>
 
 <template>
@@ -29,19 +22,16 @@ const handleImageError = (event: Event) => {
     }"
   >
     <div
-      class="bg-bf-navy dark:bg-transparent rounded-xl dark:rounded-none flex items-center justify-center flex-shrink-0"
+      class="bg-bf-navy dark:bg-transparent text-white rounded-xl dark:rounded-none flex items-center justify-center flex-shrink-0"
       :class="{
-        'h-9 w-9 p-1 dark:p-0': size === 'sm',
-        'h-12 w-12 p-1.5 dark:p-0': size === 'md' || !size,
-        'h-16 w-16 p-2 dark:p-0': size === 'lg'
+        'h-9 w-9': size === 'sm',
+        'h-12 w-12': size === 'md' || !size,
+        'h-16 w-16': size === 'lg'
       }"
+      role="img"
+      aria-label="Faz o Simples"
     >
-      <img
-        :src="logoImg"
-        alt="Faz o Simples Logo"
-        class="object-contain w-full h-full"
-        @error="handleImageError"
-      />
+      <BrandMark :size="size === 'sm' ? 30 : size === 'lg' ? 56 : 42" draw="once" />
     </div>
 
     <div

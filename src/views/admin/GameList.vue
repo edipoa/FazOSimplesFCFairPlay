@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import BrandMark from '../../components/BrandMark.vue';
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth.store';
 import api from '../../api/axios';
-import { Calendar, Clock, Users, ChevronRight, AlertCircle, Loader2 } from 'lucide-vue-next';
+import { Calendar, Clock, Users, ChevronRight, AlertCircle } from 'lucide-vue-next';
 
 interface Game {
   id?: string;
@@ -108,7 +109,7 @@ onMounted(() => {
 
       <!-- Loading State -->
       <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white/40 dark:bg-neutral-900/40 rounded-2xl border border-neutral-200/60 dark:border-neutral-800/60 backdrop-blur-sm shadow-xl">
-        <Loader2 class="w-10 h-10 text-brand-light animate-spin" style="color: #A37EF5;" />
+        <BrandMark :size="64" draw="loop" class="mx-auto" />
         <p class="mt-4 text-neutral-500 dark:text-neutral-400 font-medium tracking-wide">Carregando jogos disponíveis...</p>
       </div>
 

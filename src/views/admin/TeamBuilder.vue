@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import BrandMark from '../../components/BrandMark.vue';
 import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import api from '../../api/axios';
 import draggable from 'vuedraggable';
-import { RefreshCw, Copy, Star, Save, AlertCircle, CheckCircle, AlertTriangle, User, Loader2 } from 'lucide-vue-next';
+import { RefreshCw, Copy, Star, Save, AlertCircle, CheckCircle, AlertTriangle, User } from 'lucide-vue-next';
 
 const route = useRoute();
 const gameId = route.params.id as string;
@@ -264,7 +265,7 @@ onMounted(() => {
 
       <!-- Loading State -->
       <div v-if="loading && !generating" class="flex flex-col items-center justify-center py-20 bg-white/40 dark:bg-neutral-900/40 rounded-2xl border border-neutral-200/60 dark:border-neutral-800/60 backdrop-blur-sm shadow-sm">
-         <Loader2 class="w-10 h-10 text-brand-light animate-spin" style="color: #A37EF5;" />
+         <BrandMark :size="64" draw="loop" class="mx-auto" />
          <p class="mt-4 text-neutral-500 dark:text-neutral-400 font-medium tracking-wide">Carregando times...</p>
       </div>
 

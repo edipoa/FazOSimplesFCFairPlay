@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandMark from '../components/BrandMark.vue';
 import { ref, onMounted, computed } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 import api from '../api/axios';
@@ -134,7 +135,7 @@ onBeforeRouteLeave((_to, _from, next) => {
     </div>
 
     <div v-if="loading || isLoadingHistory" class="text-center py-10 bg-white/60 dark:bg-neutral-900/60 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm backdrop-blur-md">
-      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-brand mx-auto"></div>
+      <BrandMark :size="64" draw="loop" class="mx-auto" />
       <p class="mt-4 text-neutral-500 dark:text-neutral-400 font-medium">Carregando jogadores...</p>
     </div>
 
