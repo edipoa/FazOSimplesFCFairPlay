@@ -31,10 +31,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-neutral-50 dark:bg-neutral-950 font-sans text-neutral-900 dark:text-neutral-50 flex flex-col relative selection:bg-[rgba(0,214,111,0.2)] selection:text-[var(--bf-blue-primary)] transition-colors duration-300">
+  <div class="min-h-screen bg-neutral-50 dark:bg-neutral-950 font-sans text-neutral-900 dark:text-neutral-50 flex flex-col relative selection:bg-[rgba(0,200,83,0.2)] selection:text-[var(--bf-blue-primary)] transition-colors duration-300">
 
     <!-- Premium Glass Header -->
-    <header v-if="authStore.isAuthenticated" class="sticky top-0 z-50 w-full bg-white/60 dark:bg-neutral-900/60 backdrop-blur-md border-b border-neutral-200/50 dark:border-neutral-800/80 transition-colors duration-300">
+    <header v-if="authStore.isAuthenticated" class="dark sticky top-0 z-50 w-full bg-[#0a0a0a] text-white border-b border-[#1b1b1b]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
           <div class="flex items-center">
@@ -46,14 +46,14 @@ onMounted(() => {
               <RouterLink
                 :to="profileRoute"
                 class="px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+                active-class="bg-brand/20 !text-brand-light"
               >
                 Perfil
               </RouterLink>
               <RouterLink
                 :to="rateRoute"
                 class="px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+                active-class="bg-brand/20 !text-brand-light"
               >
                 Avaliar
               </RouterLink>
@@ -61,7 +61,7 @@ onMounted(() => {
                 v-if="authStore.isAdmin"
                 :to="adminGamesRoute"
                 class="px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+                active-class="bg-brand/20 !text-brand-light"
               >
                 Admin
               </RouterLink>
@@ -93,14 +93,14 @@ onMounted(() => {
           <RouterLink
             :to="profileRoute"
             class="px-3 py-2 rounded-md text-sm font-medium transition-all text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+            active-class="bg-brand/20 !text-brand-light"
           >
             Perfil
           </RouterLink>
           <RouterLink
             :to="rateRoute"
             class="px-3 py-2 rounded-md text-sm font-medium transition-all text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+            active-class="bg-brand/20 !text-brand-light"
           >
             Avaliar
           </RouterLink>
@@ -108,7 +108,7 @@ onMounted(() => {
             v-if="authStore.isAdmin"
             :to="adminGamesRoute"
             class="px-3 py-2 rounded-md text-sm font-medium transition-all text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            active-class="bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-light"
+            active-class="bg-brand/20 !text-brand-light"
           >
             Admin
           </RouterLink>

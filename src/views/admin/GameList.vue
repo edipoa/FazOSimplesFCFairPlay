@@ -73,11 +73,6 @@ const formatDate = (dateString: string) => {
   return result;
 };
 
-// Short format e.g., "20/10/2026"
-const formatShortDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('pt-BR');
-};
-
 const sortedGames = computed(() => {
   // Sort games by date ascending
   return [...games.value].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -134,63 +129,32 @@ onMounted(() => {
         </p>
       </div>
 
-      <!-- Games List -->
-      <div v-else class="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div 
-          v-for="(game, index) in sortedGames" 
-          :key="game.id || game._id" 
+      <!-- Jogos: o próximo em destaque, os demais em lista -->
+      <div v-else class="space-y-4">
+        <button
+          v-for="(game, index) in sortedGames"
+          :key="game.id || game._id"
+          type="button"
           @click="goToBuilder(game)"
-          class="group relative bg-white/60 dark:bg-neutral-900/60 backdrop-blur-md rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 md:p-6 cursor-pointer hover:border-[rgba(0,214,111,0.5)] transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,214,111,0.15)] hover:-translate-y-1 overflow-hidden"
-          :style="{ animationDelay: `${index * 80}ms` }"
+          class="ticket"
+          :class="{ 'ticket-main': index === 0 }"
         >
-          <!-- Background decorative gradient -->
-          <div class="absolute -top-24 -right-24 w-48 h-48 bg-[rgba(0,214,111,0.1)] dark:bg-[rgba(0,214,111,0.15)] rounded-full blur-3xl group-hover:bg-[rgba(0,214,111,0.2)] dark:group-hover:bg-[rgba(0,214,111,0.25)] transition-colors duration-500 pointer-events-none"></div>
+          <span class="ticket-date">
+            <span class="ticket-day">{{ new Date(game.date).getDate() }}</span>
+            <span class="ticket-month">{{ new Date(game.date).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') }}</span>
+          </span>
 
-          <!-- Card Header (Status Badge & Icon) -->
-          <div class="flex justify-between items-start mb-5 relative z-10">
-            <span class="px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider flex items-center shadow-sm uppercase bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20">
-              <span class="w-1.5 h-1.5 rounded-full mr-2 bg-blue-500 dark:bg-blue-400"></span>
-              {{ statusLabels[game.status] }}
+          <span class="ticket-info">
+            <span class="ticket-tag">{{ index === 0 ? 'Próximo jogo · ' : '' }}{{ statusLabels[game.status] }}</span>
+            <span class="ticket-title">{{ formatDate(game.date).split(',')[0] }}</span>
+            <span class="ticket-meta">
+              <span><Clock class="w-4 h-4" aria-hidden="true" /> {{ game.time }}</span>
+              <span><Users class="w-4 h-4" aria-hidden="true" /> {{ game.currentPlayers }} inscritos</span>
             </span>
-            
-            <div class="text-neutral-400 dark:text-neutral-500 group-hover:text-[#4DFFB3] transition-colors bg-neutral-100/50 dark:bg-neutral-800/50 p-1.5 rounded-full">
-              <ChevronRight class="w-4 h-4" />
-            </div>
-          </div>
-          
-          <!-- Card Content (Date, Time, Players) -->
-          <div class="space-y-4 mt-2 relative z-10">
-            <div>
-              <h3 class="text-xl font-bold text-neutral-800 dark:text-white tracking-tight">{{ formatDate(game.date).split(',')[0] }}</h3>
-              <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium mt-0.5">{{ formatShortDate(game.date) }}</p>
-            </div>
+          </span>
 
-            <div class="flex flex-col gap-3 pt-5 mt-4 border-t border-neutral-100 dark:border-neutral-800/80">
-              <div class="flex items-center text-neutral-600 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-neutral-200 transition-colors">
-                <div class="w-9 h-9 rounded-lg bg-neutral-100/80 dark:bg-neutral-800/80 flex items-center justify-center mr-3.5 border border-neutral-200/50 dark:border-neutral-700/50 group-hover:border-[rgba(0,214,111,0.3)] group-hover:bg-[rgba(0,214,111,0.1)] transition-colors">
-                  <Clock class="w-4.5 h-4.5 text-neutral-500 dark:text-neutral-400 group-hover:text-[#4DFFB3] transition-colors" />
-                </div>
-                <span class="font-medium tracking-wide text-md">{{ game.time }}</span>
-              </div>
-              
-              <div class="flex items-center text-neutral-600 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-neutral-200 transition-colors">
-                <div class="w-9 h-9 rounded-lg bg-neutral-100/80 dark:bg-neutral-800/80 flex items-center justify-center mr-3.5 border border-neutral-200/50 dark:border-neutral-700/50 group-hover:border-[rgba(0,214,111,0.3)] group-hover:bg-[rgba(0,214,111,0.1)] transition-colors">
-                  <Users class="w-4.5 h-4.5 text-neutral-500 dark:text-neutral-400 group-hover:text-[#4DFFB3] transition-colors" />
-                </div>
-                <span class="font-medium tracking-wide">
-                  <span :class="game.currentPlayers > 0 ? 'text-neutral-900 dark:text-white font-bold' : 'text-neutral-400 dark:text-neutral-500'">{{ game.currentPlayers }}</span>
-                  <span class="text-neutral-600 dark:text-neutral-400 font-medium ml-1.5">inscritos</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Area (Visible on Hover) -->
-          <div class="mt-6 w-full bg-[rgba(0,214,111,0.1)] dark:bg-[rgba(0,214,111,0.15)] text-[var(--bf-blue-primary)] dark:text-[var(--bf-green-light)] py-3 px-4 rounded-xl text-center text-sm font-semibold opacity-0 group-hover:opacity-100 translate-y-3 group-hover:translate-y-0 transition-all duration-300 border border-[rgba(0,214,111,0.2)] dark:border-[rgba(0,214,111,0.3)] flex items-center justify-center shadow-[0_0_15px_rgba(0,214,111,0.05)] dark:shadow-[0_0_15px_rgba(0,214,111,0.1)]">
-              Gerenciar Times
-              <ChevronRight class="w-4 h-4 ml-1.5 opacity-80" />
-          </div>
-        </div>
+          <span class="ticket-cta">Montar times <ChevronRight class="w-5 h-5" aria-hidden="true" /></span>
+        </button>
       </div>
     </div>
   </div>
@@ -212,9 +176,31 @@ onMounted(() => {
   to { transform: translateY(0); }
 }
 
-/* Base custom font stack if available like Segoe UI/Inter per guideline */
-.font-sans {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+.ticket { --preto: #0a0a0a; --verde: #00c853; --sombra: #00552a; display: flex; flex-wrap: wrap; align-items: stretch; width: 100%; text-align: left; cursor: pointer;
+  background: #f5f7fa; color: var(--preto); border: 2px solid var(--preto); box-shadow: 6px 6px 0 var(--sombra); transition: transform .12s, box-shadow .12s; }
+.ticket:hover { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--sombra); }
+.ticket:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--sombra); }
+.ticket-date { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 6.5rem; padding: 1rem; background: var(--preto); color: #f5f7fa; }
+.ticket-day, .ticket-title, .ticket-cta { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 1; }
+.ticket-day { font-size: 3.25rem; }
+.ticket-month { color: var(--verde); font-weight: 700; text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; }
+.ticket-info { display: flex; flex-direction: column; justify-content: center; gap: .35rem; flex: 1; min-width: 0; padding: 1rem 1.25rem; }
+.ticket-tag { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.ticket-title { font-size: 2rem; }
+.ticket-meta { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-weight: 600; }
+.ticket-meta > span { display: inline-flex; align-items: center; gap: .4rem; }
+.ticket-cta { display: flex; align-items: center; justify-content: center; gap: .25rem; flex: 1 0 100%; min-height: 3.25rem; padding: 0 1.75rem; background: var(--verde); border-top: 2px solid var(--preto); font-size: 1.35rem; }
+
+/* destaque: gramado listrado, como no login */
+.ticket-main { background: repeating-linear-gradient(90deg, #00c853 0 72px, #00bd4f 72px 144px); }
+.ticket-main .ticket-tag { opacity: 1; }
+.ticket-main .ticket-title { font-size: clamp(1.8rem, 8vw, 4rem); white-space: nowrap; }
+.ticket-main .ticket-info { padding-block: 2rem; }
+.ticket-main .ticket-cta { background: var(--preto); color: #f5f7fa; }
+
+@media (max-width: 639px) { .ticket-date { min-width: 5rem; padding: .75rem; } .ticket-info { padding-inline: .9rem; } }
+@media (min-width: 640px) {
+  .ticket-cta { flex: 0 0 auto; border-top: 0; border-left: 2px solid var(--preto); }
 }
 </style>
 

@@ -46,7 +46,7 @@ onUnmounted(() => {
     <div class="relative group">
       <button
         @click="toggleDropdown"
-        class="flex items-center justify-between w-full min-w-[100px] sm:min-w-[140px] max-w-[120px] sm:max-w-xs bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-lg px-2 sm:px-3 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition-all shadow-sm"
+        class="flex items-center justify-between w-full min-w-[100px] sm:min-w-[140px] max-w-[120px] sm:max-w-xs bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-lg px-2 sm:px-3 py-1.5 focus:ring-2 focus:ring-bf-green-dark focus:border-bf-green-dark focus:outline-none transition-all shadow-sm"
       >
         <span class="truncate pr-1 sm:pr-2">{{ authStore.currentWorkspace?.name || 'Selecione um grupo' }}</span>
         <ChevronDown class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-500 transition-transform duration-200" :class="{ 'rotate-180': isOpen }" />
@@ -69,14 +69,14 @@ onUnmounted(() => {
               v-for="workspace in authStore.user.workspaces"
               :key="workspace.id"
               @click="handleWorkspaceChange(workspace.id)"
-              class="w-full text-left px-4 py-2.5 text-sm hover:bg-indigo-50 hover:text-indigo-700 flex items-center justify-between transition-colors duration-150"
-              :class="{ 'bg-indigo-50/50 text-indigo-700 font-medium': workspace.id === authStore.currentWorkspaceId, 'text-gray-700': workspace.id !== authStore.currentWorkspaceId }"
+              class="w-full text-left px-4 py-2.5 text-sm hover:bg-brand/10 hover:text-bf-green-dark flex items-center justify-between transition-colors duration-150"
+              :class="{ 'bg-brand/10/50 text-bf-green-dark font-medium': workspace.id === authStore.currentWorkspaceId, 'text-gray-700': workspace.id !== authStore.currentWorkspaceId }"
             >
               <div class="flex items-center space-x-2 truncate">
-                <Building2 class="h-4 w-4 text-gray-400 flex-shrink-0" :class="{'text-indigo-500': workspace.id === authStore.currentWorkspaceId}" />
+                <Building2 class="h-4 w-4 text-gray-400 flex-shrink-0" :class="{'text-bf-green-dark': workspace.id === authStore.currentWorkspaceId}" />
                 <span class="truncate">{{ workspace.name }}</span>
               </div>
-              <Check v-if="workspace.id === authStore.currentWorkspaceId" class="h-4 w-4 text-indigo-600 flex-shrink-0" />
+              <Check v-if="workspace.id === authStore.currentWorkspaceId" class="h-4 w-4 text-bf-green-dark flex-shrink-0" />
             </button>
           </div>
         </div>

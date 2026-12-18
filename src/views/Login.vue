@@ -2,8 +2,9 @@
 import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store';
-import { ArrowLeft, Smartphone } from 'lucide-vue-next';
-import BrandLogo from '../components/BrandLogo.vue';
+import { ArrowLeft } from 'lucide-vue-next';
+import BrandMark from '../components/BrandMark.vue';
+import '../assets/auth.css';
 import BFButton from '../components/ui/BFButton.vue';
 import BFPhoneInput from '../components/ui/BFPhoneInput.vue';
 import BFOTPInput from '../components/ui/BFOTPInput.vue';
@@ -93,25 +94,27 @@ const handleBack = () => {
 </script>
 
 <template>
-    <div class="fixed inset-0 bg-gradient-to-br from-[var(--bf-navy)] via-[var(--bf-navy-light)] to-[#001f0d] flex items-center justify-center px-4 py-6 overflow-y-auto">
-        <div class="w-full max-w-md">
+    <div class="auth fixed inset-0 overflow-y-auto">
+        <div class="auth-main auth-field">
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect x="40" y="40" width="1120" height="620" />
+            <path d="M600 40V660" />
+            <circle cx="600" cy="350" r="110" />
+            <rect x="40" y="190" width="170" height="320" />
+            <rect x="990" y="190" width="170" height="320" />
+        </svg>
+        <div class="auth-col">
 
             <!-- Logo + header -->
-            <div class="text-center mb-8">
-                <div class="flex justify-center mb-5">
-                    <BrandLogo size="md" layout="vertical" :show-title="false" :show-subtitle="false" />
-                </div>
-                <h1 class="text-3xl font-bold text-white leading-tight">Faz o Simples</h1>
-                <span class="inline-block mt-1 mb-3 px-3 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold tracking-widest uppercase">
-                    Fair Play
-                </span>
-                <p class="text-white/60 text-sm">
-                    {{ step === 'phone' ? 'Entre com seu número de telefone' : 'Digite o código de verificação' }}
-                </p>
-            </div>
+            <div role="img" aria-label="Faz o Simples" class="auth-badge"><BrandMark :size="72" draw="loop" /></div>
+            <h1>Bora pro jogo?</h1>
+            <span class="auth-tag">Fair Play</span>
+            <p class="auth-sub">
+                {{ step === 'phone' ? 'Entre com seu número de telefone' : 'Digite o código de verificação' }}
+            </p>
 
             <!-- Card -->
-            <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 text-[var(--foreground)] [--foreground:#0A0A0A] [--muted-foreground:#64748B] [--border:#E2E8F0]">
+            <div class="auth-card [--foreground:#0A0A0A] [--muted-foreground:#64748B] [--border:#E2E8F0]">
 
                 <!-- Step dots -->
                 <div class="flex items-center justify-center gap-2 mb-8">
@@ -139,10 +142,7 @@ const handleBack = () => {
                         {{ authStore.loading ? 'Enviando...' : 'Enviar código' }}
                     </BFButton>
 
-                    <div class="flex items-start gap-3 p-4 bg-[var(--primary)]/10 border border-[var(--primary)]/20 rounded-xl">
-                        <Smartphone class="w-5 h-5 text-[var(--primary)] flex-shrink-0 mt-0.5" />
-                        <p class="text-sm text-[var(--foreground)]">Você receberá um código de verificação via WhatsApp</p>
-                    </div>
+                    <p class="text-sm text-center">Você receberá um código de verificação no seu WhatsApp</p>
                 </div>
 
                 <!-- Step 2: OTP -->
@@ -191,10 +191,11 @@ const handleBack = () => {
             </div>
 
             <!-- Footer -->
-            <p class="text-center text-sm text-white/60 mt-6">
+            <p class="auth-fine">
                 Ao continuar, você concorda com nossos
-                <a href="https://fazosimplesfc.app/termos" target="_blank" rel="noopener" class="underline hover:text-white transition-colors">Termos de Uso</a>
+                <a href="https://fazosimplesfc.app/termos" target="_blank" rel="noopener">Termos de Uso</a>
             </p>
+        </div>
         </div>
     </div>
 </template>

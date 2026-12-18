@@ -236,7 +236,7 @@ onMounted(() => {
             :disabled="saving || !hasUnsavedChanges"
             class="flex items-center px-4 py-2.5 rounded-lg transition-colors shadow-sm font-medium cursor-pointer disabled:cursor-not-allowed"
             :class="hasUnsavedChanges
-              ? 'bg-[#00D66F] hover:bg-[#00A854] text-white shadow-[rgba(0,214,111,0.35)]'
+              ? 'bg-[#00C853] hover:bg-[#00A644] text-white shadow-[rgba(0,200,83,0.35)]'
               : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-400 dark:text-neutral-500'"
           >
             <Save :class="['w-4 h-4 mr-2', saving ? 'animate-pulse' : '']" />
@@ -329,9 +329,9 @@ onMounted(() => {
                ghost-class="ghost-player-a"
              >
                <template #item="{ element }">
-                 <div class="bg-white dark:bg-neutral-800/80 p-3 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700/60 flex justify-between items-center cursor-move hover:border-brand-light dark:hover:border-[rgba(0,214,111,0.5)] hover:shadow-md transition-all group">
+                 <div class="bg-white dark:bg-neutral-800/80 p-3 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700/60 flex justify-between items-center cursor-move hover:border-brand-light dark:hover:border-[rgba(0,200,83,0.5)] hover:shadow-md transition-all group">
                    <div class="flex items-center space-x-3.5">
-                     <div class="h-9 w-9 rounded-full bg-neutral-200 dark:bg-neutral-600 flex items-center justify-center text-neutral-700 dark:text-white font-bold text-[11px] group-hover:bg-[rgba(0,214,111,0.15)] group-hover:text-[var(--bf-blue-primary)] dark:group-hover:bg-[rgba(0,214,111,0.25)] dark:group-hover:text-[#4DFFB3] transition-colors">
+                     <div class="h-9 w-9 rounded-full bg-neutral-200 dark:bg-neutral-600 flex items-center justify-center text-neutral-700 dark:text-white font-bold text-[11px] group-hover:bg-[rgba(0,200,83,0.15)] group-hover:text-[var(--bf-blue-primary)] dark:group-hover:bg-[rgba(0,200,83,0.25)] dark:group-hover:text-[#52F08F] transition-colors">
                        {{ element.position.substring(0, 3) }}
                      </div>
                      <div>
@@ -422,7 +422,7 @@ onMounted(() => {
             
             <button
               @click="showSuccessModal = false"
-              class="w-full mt-8 px-6 py-3.5 cursor-pointer bg-[#00D66F] text-white rounded-xl hover:bg-[#00A854] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,214,111,0.39)]"
+              class="w-full mt-8 px-6 py-3.5 cursor-pointer bg-[#00C853] text-white rounded-xl hover:bg-[#00A644] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,200,83,0.39)]"
             >
               Continuar
             </button>
@@ -452,7 +452,7 @@ onMounted(() => {
             </p>
             <button
               @click="showCopyModal = false"
-              class="w-full mt-6 px-6 py-3.5 cursor-pointer bg-[#00D66F] text-white rounded-xl hover:bg-[#00A854] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,214,111,0.39)]"
+              class="w-full mt-6 px-6 py-3.5 cursor-pointer bg-[#00C853] text-white rounded-xl hover:bg-[#00A644] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,200,83,0.39)]"
             >
               Fechar
             </button>
@@ -492,7 +492,7 @@ onMounted(() => {
               </button>
               <button
                 @click="confirmRegenerate"
-                class="flex-1 px-4 py-3 cursor-pointer bg-[#00D66F] text-white rounded-xl hover:bg-[#00A854] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,214,111,0.39)]"
+                class="flex-1 px-4 py-3 cursor-pointer bg-[#00C853] text-white rounded-xl hover:bg-[#00A644] transition-colors font-medium shadow-[0_4px_14px_0_rgba(0,200,83,0.39)]"
               >
                 Continuar
               </button>
@@ -537,8 +537,8 @@ onMounted(() => {
 .ghost-player-a {
   opacity: 0.5;
   transform: scale(0.98);
-  background-color: rgba(130, 81, 238, 0.15); /* bg-brand-subtle */
-  border-color: #00D66F; /* border-brand */
+  background-color: rgba(0, 200, 83, 0.15); /* bg-brand-subtle */
+  border-color: #00C853; /* border-brand */
 }
 
 .ghost-player-b {

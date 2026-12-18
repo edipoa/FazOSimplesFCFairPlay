@@ -27,7 +27,7 @@ const goToMyWorkspace = () => {
     </p>
     <button
       @click="goToMyWorkspace"
-      class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors"
+      class="px-6 py-2.5 bg-bf-green-dark hover:bg-bf-green-dark text-white font-medium rounded-lg transition-colors"
     >
       {{ authStore.user?.workspaces?.length ? 'Ir para meu grupo' : 'Sair' }}
     </button>
