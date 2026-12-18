@@ -35,6 +35,8 @@ const resetHover = () => {
       v-for="star in 5"
       :key="star"
       type="button"
+      :aria-label="`${star} de 5 estrelas`"
+      :aria-pressed="modelValue === star"
       @click="setRating(star)"
       @mouseenter="setHover(star)"
       :class="[

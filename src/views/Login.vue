@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store';
 import { ArrowLeft, Smartphone } from 'lucide-vue-next';
 import BrandLogo from '../components/BrandLogo.vue';
@@ -10,6 +10,7 @@ import BFOTPInput from '../components/ui/BFOTPInput.vue';
 import BFAlertMessage from '../components/ui/BFAlertMessage.vue';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
 type Step = 'phone' | 'otp';
@@ -25,7 +26,7 @@ const isPhoneValid = computed(() => {
     return raw.length === 10 || raw.length === 11;
 });
 
-const isOtpValid = computed(() => otp.value.trim().length === 6);
+const isOtpValid = computed(() => /^\d{6}$/.test(otp.value));
 
 // Smart Brazilian phone normalization (matches bot-interface logic)
 const normalizePhone = (formatted: string): string => {
@@ -34,7 +35,8 @@ const normalizePhone = (formatted: string): string => {
         const ddd = n.substring(0, 2);
         if (!ddd.startsWith('9')) n = n.slice(0, 2) + n.slice(3);
     }
-    return n.startsWith('55') ? n : `55${n}`;
+    // O input só tem DDD + número, então sempre prefixa o país (DDD 55 existe).
+    return `55${n}`;
 };
 
 const startResendCountdown = () => {
@@ -63,7 +65,13 @@ const handleSendCode = async () => {
 const handleVerifyCode = async () => {
     if (!isOtpValid.value || authStore.loading) return;
     const success = await authStore.login(normalizePhone(phone.value), otp.value.trim());
-    if (success && authStore.currentWorkspaceId) {
+    if (!success) return;
+    const redirect = route.query.redirect;
+    if (!authStore.currentWorkspaceId) {
+        router.push({ name: 'unauthorized' });
+    } else if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+        router.push(redirect);
+    } else {
         router.push({ name: 'profile', params: { workspaceId: authStore.currentWorkspaceId } });
     }
 };
@@ -185,7 +193,7 @@ const handleBack = () => {
             <!-- Footer -->
             <p class="text-center text-sm text-white/60 mt-6">
                 Ao continuar, você concorda com nossos
-                <button class="underline hover:text-white transition-colors">Termos de Uso</button>
+                <a href="https://fazosimplesfc.app/termos" target="_blank" rel="noopener" class="underline hover:text-white transition-colors">Termos de Uso</a>
             </p>
         </div>
     </div>

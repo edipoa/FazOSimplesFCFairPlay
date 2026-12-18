@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import api from '../../api/axios';
 import draggable from 'vuedraggable';
@@ -28,6 +28,7 @@ const generating = ref(false);
 const saving = ref(false);
 const error = ref('');
 const hasUnsavedChanges = ref(false);
+let gameVersion: string | undefined; // updatedAt lido; o backend recusa salvar se mudou
 const lastSaved = ref<Date | null>(null);
 const showSuccessModal = ref(false);
 const showConfirmModal = ref(false);
@@ -75,15 +76,12 @@ const loadGameData = async () => {
   try {
     const response = await api.get(`/games/${gameId}`);
     const gameData = response.data.data || response.data;
+    gameVersion = gameData.updatedAt;
     
     // Check if players have team assignments
     const players = gameData.players || gameData.roster || [];
     const hasTeamAssignments = players.some((p: any) => p.team);
     
-    console.log('[TeamBuilder] players:', players);
-    console.log('[TeamBuilder] hasTeamAssignments:', hasTeamAssignments);
-      await generateTeams();
-
     if (hasTeamAssignments) {
       // Distribute players based on saved team assignments
       const playersA = players.filter((p: any) => p.team === 'A').map(mapPlayer);
@@ -93,10 +91,11 @@ const loadGameData = async () => {
       teamA.value = playersA;
       teamB.value = playersB;
       unassigned.value = playersUnassigned;
+      await nextTick(); // o watcher marca "não salvo" ao hidratar
       hasUnsavedChanges.value = false;
       lastSaved.value = new Date(gameData.updatedAt || gameData.createdAt);
     } else {
-      // No saved teams, generate new ones
+      await generateTeams();
     }
   } catch (err: any) {
     error.value = 'Erro ao carregar dados do jogo.';
@@ -161,7 +160,8 @@ const saveTeams = async () => {
       return;
     }
     
-    await api.put(`/games/${gameId}/teams`, { assignments });
+    const saved = await api.put(`/games/${gameId}/teams`, { assignments, updatedAt: gameVersion });
+    gameVersion = saved.data.data?.updatedAt;
     
     hasUnsavedChanges.value = false;
     lastSaved.value = new Date();
@@ -169,7 +169,9 @@ const saveTeams = async () => {
 
     showSuccessModal.value = true;
   } catch (err: any) {
-    error.value = 'Erro ao salvar times. Tente novamente.';
+    error.value = err.response?.status === 409
+      ? err.response.data.message || err.response.data.error
+      : 'Erro ao salvar times. Tente novamente.';
     console.error(err);
   } finally {
     saving.value = false;

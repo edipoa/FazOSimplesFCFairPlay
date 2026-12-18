@@ -69,14 +69,21 @@ const router = createRouter({
             path: '/',
             redirect: () => ({ name: 'login' }),
         },
+        {
+            path: '/:pathMatch(.*)*',
+            redirect: '/',
+        },
     ],
 });
+
+// Revalida usuário/grupos uma vez por carregamento (o cache local pode estar velho).
+let sessionChecked = false;
 
 router.beforeEach(async (to, _from, next) => {
     const authStore = useAuthStore();
 
-    // Rehydrate auth state on hard page refresh
-    if (!authStore.isAuthenticated && authStore.token) {
+    if (!sessionChecked) {
+        sessionChecked = true;
         await authStore.checkAuth();
     }
 
@@ -87,13 +94,14 @@ router.beforeEach(async (to, _from, next) => {
             if (workspaceId) {
                 return next({ name: 'profile', params: { workspaceId } });
             }
+            return next({ name: 'unauthorized' });
         }
         return next();
     }
 
     // --- Requires auth ---
     if (!authStore.isAuthenticated) {
-        return next({ name: 'login' });
+        return next({ name: 'login', query: { redirect: to.fullPath } });
     }
 
     // --- Validate tenant membership ---

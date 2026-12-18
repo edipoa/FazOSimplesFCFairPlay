@@ -41,6 +41,8 @@ const initData = async () => {
     const [playersResponse, historyData] = await Promise.all([
         api.get('/players/rateable'),
         fetchUserRatings().catch(err => {
+            // 403 = plano sem avaliações: mostrar o motivo em vez de deixar votar à toa.
+            if (err.response?.status === 403) throw err;
             console.error('Failed to fetch history', err);
             return [];
         })
@@ -55,11 +57,14 @@ const initData = async () => {
     // Map players and merge with history
     players.value = playersResponse.data.map((p: any) => ({
       ...p,
-      currentRating: historyMap.get(p.id) || (p.workspaceRating ?? 3.0)
+      position: p.profile?.mainPosition ?? '',
+      currentRating: historyMap.get(p.id) ?? 0
     }));
 
   } catch (err: any) {
-    error.value = 'Erro ao buscar dados.';
+    error.value = err.response?.status === 403
+      ? err.response.data?.message || err.response.data?.error || 'Avaliações não estão disponíveis no plano deste grupo.'
+      : 'Erro ao buscar dados.';
     console.error(err);
   } finally {
     loading.value = false;
@@ -68,7 +73,6 @@ const initData = async () => {
 };
 
 const handleRatingChange = (playerId: string, rating: number) => {
-  console.log('Adding to batch (NOT SENDING to server):', playerId, rating);
   pendingRatings.value[playerId] = rating;
   
   // Update visual state immediately
@@ -85,25 +89,25 @@ const submitRatings = async () => {
   
   isSubmitting.value = true;
   try {
-    const promises = Object.entries(pendingRatings.value).map(([targetUserId, score]) => {
-      return api.post('/ratings', { targetUserId, score });
-    });
-
-    await Promise.all(promises);
-
-    showToast('Avaliações enviadas com sucesso!', 'success');
-    pendingRatings.value = {}; // Clear object
-
-  } catch (err) {
-    console.error('Failed to submit ratings', err);
-    showToast('Erro ao enviar algumas avaliações. Tente novamente.', 'error');
+    const results = await Promise.allSettled(
+      Object.entries(pendingRatings.value).map(async ([targetUserId, score]) => {
+        await api.post('/ratings', { targetUserId, score });
+        delete pendingRatings.value[targetUserId];
+      })
+    );
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) {
+      const data = (failed.reason as any)?.response?.data;
+      showToast(data?.message || data?.error || 'Erro ao enviar algumas avaliações. Tente novamente.', 'error');
+    } else {
+      showToast('Avaliações enviadas com sucesso!', 'success');
+    }
   } finally {
     isSubmitting.value = false;
   }
 };
 
 onMounted(() => {
-  console.log('RateTeammates mounted - Batch Mode Active (Object Ref)');
   initData();
 });
 
@@ -154,14 +158,15 @@ onBeforeRouteLeave((_to, _from, next) => {
         </div>
         
         <StarRating 
-          :model-value="player.currentRating || 0" 
+          :model-value="player.currentRating || 0"
+          :read-only="isSubmitting" 
           @update:model-value="(val) => handleRatingChange(player.id, val)"
           class="drop-shadow-sm"
         />
       </div>
     </div>
     
-    <div v-if="!loading && players.length === 0" class="text-center text-neutral-500 dark:text-neutral-400 py-10 bg-white/60 dark:bg-neutral-900/60 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm backdrop-blur-md">
+    <div v-if="!loading && !error && players.length === 0" class="text-center text-neutral-500 dark:text-neutral-400 py-10 bg-white/60 dark:bg-neutral-900/60 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm backdrop-blur-md">
         Nenhum jogador disponível para avaliação no momento.
     </div>
 
@@ -182,7 +187,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           <button 
             @click="submitRatings"
             :disabled="isSubmitting"
-            class="inline-flex items-center cursor-pointer px-6 py-2.5 rounded-xl shadow-[0_4px_14px_0_rgba(0,214,111,0.39)] text-sm font-semibold text-white bg-[#00D66F] hover:bg-[#00A854] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(0,214,111,0.5)] dark:focus:ring-offset-neutral-900 disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98]"
+            class="inline-flex items-center cursor-pointer px-6 py-2.5 rounded-xl shadow-[0_4px_14px_0_rgba(0,214,111,0.39)] text-sm font-semibold text-[var(--primary-foreground)] bg-[#00D66F] hover:bg-[#00A854] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(0,214,111,0.5)] dark:focus:ring-offset-neutral-900 disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98]"
           >
             <Loader2 v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4" />
             {{ isSubmitting ? 'Enviando...' : 'Submeter Votos' }}

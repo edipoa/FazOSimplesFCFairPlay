@@ -14,7 +14,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 const focused = ref(false);
 
 const formatPhone = (input: string): string => {
-    const n = input.replace(/\D/g, '').slice(0, 11);
+    let n = input.replace(/\D/g, '');
+    // Colar/autofill com +55: remove o código do país antes de cortar.
+    if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
+    n = n.slice(0, 11);
     if (n.length <= 2) return n;
     if (n.length <= 7) return `(${n.slice(0, 2)}) ${n.slice(2)}`;
     return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
