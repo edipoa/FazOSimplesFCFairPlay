@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { workspaceContext } from './workspace-context';
+import { ssoToken } from './sso';
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
@@ -29,7 +30,16 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
     (response) => response,
-    (error) => Promise.reject(error)
+    (error) => {
+        // Sessão expirada: limpa e volta ao login. /auth/verify-otp usa 401 para código errado.
+        if (error.response?.status === 401 && !error.config?.url?.includes('/auth/verify-otp')) {
+            localStorage.removeItem('fairplay_token');
+            localStorage.removeItem('fairplay_user');
+            ssoToken.clear();
+            if (window.location.pathname !== '/login') window.location.replace('/login');
+        }
+        return Promise.reject(error);
+    }
 );
 
 export default api;

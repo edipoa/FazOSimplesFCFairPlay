@@ -11,7 +11,7 @@ const goToMyWorkspace = () => {
     if (firstWorkspace) {
         router.push({ name: 'profile', params: { workspaceId: firstWorkspace.id } });
     } else {
-        router.push({ name: 'login' });
+        authStore.logout();
     }
 };
 </script>
@@ -19,15 +19,17 @@ const goToMyWorkspace = () => {
 <template>
   <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
     <ShieldX class="w-16 h-16 text-red-400 mb-6" />
-    <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Acesso não autorizado</h1>
+    <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">{{ authStore.user?.workspaces?.length ? 'Acesso não autorizado' : 'Você ainda não está em um grupo' }}</h1>
     <p class="text-neutral-500 dark:text-neutral-400 mb-8 max-w-sm">
-      Você não tem permissão para acessar este grupo. Verifique se o link está correto.
+      {{ authStore.user?.workspaces?.length
+        ? 'Você não tem permissão para acessar este grupo. Verifique se o link está correto.'
+        : 'Peça ao admin do seu grupo para adicionar este número e entre novamente.' }}
     </p>
     <button
       @click="goToMyWorkspace"
       class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors"
     >
-      Ir para meu grupo
+      {{ authStore.user?.workspaces?.length ? 'Ir para meu grupo' : 'Sair' }}
     </button>
   </div>
 </template>

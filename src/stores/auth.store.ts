@@ -103,12 +103,11 @@ export const useAuthStore = defineStore('auth', () => {
         loading.value = true;
         error.value = null;
         try {
-            const result = await apiRequestOtp(phone);
-            console.log(result);
+            await apiRequestOtp(phone);
 
             return true;
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Falha ao solicitar código.';
+            error.value = err.response?.data?.message || err.response?.data?.error || 'Falha ao solicitar código.';
             return false;
         } finally {
             loading.value = false;
@@ -129,7 +128,7 @@ export const useAuthStore = defineStore('auth', () => {
             setAuth(response);
             return true;
         } catch (err: any) {
-            error.value = err.response?.data?.message || err.message || 'Código inválido ou expirado.';
+            error.value = err.response?.data?.message || err.response?.data?.error || err.message || 'Código inválido ou expirado.';
             return false;
         } finally {
             loading.value = false;
@@ -161,6 +160,14 @@ export const useAuthStore = defineStore('auth', () => {
                     console.error('Failed to save user to localStorage', e);
                 }
                 isAuthenticated.value = true;
+                const list: any[] = (userData as any).workspaces ?? [];
+                if (!list.some((ws) => ws.id === currentWorkspaceId.value)) {
+                    if (list[0]) setWorkspace(list[0].id);
+                    else {
+                        currentWorkspaceId.value = null;
+                        workspaceContext.set(null);
+                    }
+                }
                 return true;
             } else {
                 console.warn('Unexpected checkAuth response', response);
@@ -169,7 +176,8 @@ export const useAuthStore = defineStore('auth', () => {
             }
         } catch (err: any) {
             console.error('Check auth failed', err);
-            clearAuth();
+            // Só um 401 invalida a sessão; rede/502/429 mantêm o token.
+            if (err.response?.status === 401) clearAuth();
             return false;
         }
     };

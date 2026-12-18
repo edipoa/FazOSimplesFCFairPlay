@@ -10,9 +10,11 @@ interface Game {
   _id?: string;
   date: string;
   time: string;
-  status: 'open' | 'confirmed' | 'closed' | 'canceled';
-  confirmedCount: number;
+  status: 'open' | 'scheduled' | 'closed' | 'cancelled' | 'finished';
+  currentPlayers: number;
 }
+
+const statusLabels: Record<string, string> = { open: 'Aberto', scheduled: 'Agendado', closed: 'Fechado' };
 
 const games = ref<Game[]>([]);
 const loading = ref(true);
@@ -26,9 +28,9 @@ const fetchGames = async () => {
     const response = await api.get('/games');
     // API returns { success: true, data: [...] }
     const gamesData = response.data.data || response.data;
-    // Filter for open or confirmed games
+    // Jogos que ainda podem ter times montados
     games.value = gamesData.filter((g: Game) => 
-      g.status === 'open' || g.status === 'confirmed'
+      ['open', 'scheduled', 'closed'].includes(g.status)
     );
   } catch (err: any) {
     error.value = 'Erro ao buscar jogos. Tente novamente mais tarde.';
@@ -127,7 +129,7 @@ onMounted(() => {
         </div>
         <h3 class="text-lg font-medium text-neutral-700 dark:text-neutral-300">Nenhum Jogo Ativo</h3>
         <p class="text-neutral-500 mt-1 max-w-sm text-center text-sm md:text-base">
-          Não existem jogos abertos ou confirmados no momento.
+          Não existem jogos abertos ou agendados no momento.
         </p>
       </div>
 
@@ -145,14 +147,9 @@ onMounted(() => {
 
           <!-- Card Header (Status Badge & Icon) -->
           <div class="flex justify-between items-start mb-5 relative z-10">
-            <span :class="[
-                'px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider flex items-center shadow-sm uppercase',
-                game.status === 'confirmed' 
-                  ? 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 border dark:border-emerald-500/20' 
-                  : 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 border dark:border-blue-500/20'
-            ]">
-              <span class="w-1.5 h-1.5 rounded-full mr-2" :class="game.status === 'confirmed' ? 'bg-emerald-500 dark:bg-emerald-400 dark:shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-blue-500 dark:bg-blue-400 dark:shadow-[0_0_8px_rgba(96,165,250,0.8)]'"></span>
-              {{ game.status === 'confirmed' ? 'Confirmado' : 'Aberto' }}
+            <span class="px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider flex items-center shadow-sm uppercase bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20">
+              <span class="w-1.5 h-1.5 rounded-full mr-2 bg-blue-500 dark:bg-blue-400"></span>
+              {{ statusLabels[game.status] }}
             </span>
             
             <div class="text-neutral-400 dark:text-neutral-500 group-hover:text-[#4DFFB3] transition-colors bg-neutral-100/50 dark:bg-neutral-800/50 p-1.5 rounded-full">
@@ -180,8 +177,8 @@ onMounted(() => {
                   <Users class="w-4.5 h-4.5 text-neutral-500 dark:text-neutral-400 group-hover:text-[#4DFFB3] transition-colors" />
                 </div>
                 <span class="font-medium tracking-wide">
-                  <span :class="game.confirmedCount > 0 ? 'text-neutral-900 dark:text-white font-bold' : 'text-neutral-400 dark:text-neutral-500'">{{ game.confirmedCount }}</span>
-                  <span class="text-neutral-600 dark:text-neutral-400 font-medium ml-1.5">confirmados</span>
+                  <span :class="game.currentPlayers > 0 ? 'text-neutral-900 dark:text-white font-bold' : 'text-neutral-400 dark:text-neutral-500'">{{ game.currentPlayers }}</span>
+                  <span class="text-neutral-600 dark:text-neutral-400 font-medium ml-1.5">inscritos</span>
                 </span>
               </div>
             </div>

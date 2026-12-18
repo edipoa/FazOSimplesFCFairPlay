@@ -62,7 +62,8 @@ onUnmounted(() => {
   >
     <div 
       v-if="show"
-      class="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5 overflow-hidden"
+      role="status"
+      class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-full z-50 max-w-sm bg-white shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5 overflow-hidden"
     >
       <div class="p-4">
         <div class="flex items-start">

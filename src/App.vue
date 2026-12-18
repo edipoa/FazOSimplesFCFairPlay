@@ -26,7 +26,6 @@ const adminGamesRoute = computed(() => ({
 }));
 
 onMounted(() => {
-    authStore.checkAuth();
     themeStore.initTheme();
 });
 </script>
@@ -43,7 +42,7 @@ onMounted(() => {
               <BrandLogo size="sm" :show-subtitle="true" layout="horizontal" />
             </div>
             <!-- Desktop Nav -->
-            <div class="hidden sm:ml-6 sm:flex sm:space-x-2">
+            <div v-if="authStore.currentWorkspaceId" class="hidden sm:ml-6 sm:flex sm:space-x-2">
               <RouterLink
                 :to="profileRoute"
                 class="px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
@@ -71,7 +70,7 @@ onMounted(() => {
 
           <!-- Actions -->
           <div class="flex items-center space-x-3">
-            <WorkspaceSelector class="hidden sm:block" />
+            <WorkspaceSelector />
 
             <!-- Global Theme Toggle Button -->
             <button
@@ -89,7 +88,7 @@ onMounted(() => {
       </div>
 
       <!-- Mobile menu (simplified) -->
-      <div class="sm:hidden border-t border-neutral-200/50 dark:border-neutral-800/80 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-lg">
+      <div v-if="authStore.currentWorkspaceId" class="sm:hidden border-t border-neutral-200/50 dark:border-neutral-800/80 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-lg">
         <div class="flex justify-around p-2">
           <RouterLink
             :to="profileRoute"
